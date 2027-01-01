@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run the preview model checks without building or signing an iOS application.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+mkdir -p .build
+work=$(mktemp -d "$PWD/.build/preview.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+sources=()
+while IFS= read -r -d '' path; do sources+=("$path"); done < <(find Sources/MobileDataCore -name '*.swift' -print0)
+swiftc -emit-library -emit-module -module-name MobileDataCore -o "$work/libMobileDataCore.dylib" "${sources[@]}"
+swiftc -I "$work" -L "$work" -lMobileDataCore Peach/UsageFixture.swift scripts/preview/Check.swift -o "$work/check"
+"$work/check"

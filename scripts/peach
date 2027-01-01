@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Run from the repo root or from an IDE. No changes to the shipping project.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mode=${1:-usage}
+case "$mode" in
+  usage|over|compat|prepare) ;;
+  *) echo "Usage: scripts/peach [usage|over|compat|prepare]" >&2; exit 2 ;;
+esac
+command -v xcodegen >/dev/null || { echo "Install XcodeGen (brew install xcodegen)." >&2; exit 1; }
+xcodegen generate --spec peach.yml
+[[ "$mode" == prepare ]] && exit 0
+cli=${PEACH_BIN:-peach}
+command -v "$cli" >/dev/null || { echo "Install Peach or set PEACH_BIN to its absolute path." >&2; exit 1; }
+if [[ "$mode" == compat ]]; then
+  exec "$cli" compat --app ./UsagePreview.xcodeproj --target UsagePreview
+fi
+set -- open ./UsagePreview.xcodeproj --target UsagePreview --configuration Debug --no-stream --ephemeral
+if [[ "$mode" == over ]]; then set -- "$@" --arg --over-cap; fi
+exec "$cli" "$@"

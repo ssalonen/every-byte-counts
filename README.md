@@ -162,6 +162,27 @@ wrap, since fixed) — is in [`docs/TEST-ASSESSMENT.md`](docs/TEST-ASSESSMENT.md
 
 ---
 
+## Local Peach preview
+
+With [Peach](https://peachsim.com/docs/peach/ios) and XcodeGen on PATH, run
+`scripts/peach` from the repository root. This builds a separate UsagePreview
+project. Edit the existing SwiftUI views under `App/EveryByteCounts/Views`
+while Peach is open. Run `scripts/peach over` for the same readings against
+a 5 GB limit instead of 20 GB.
+
+The preview samples 101 days of synthetic counters in memory through
+MobileDataCore. Try History, edit the plan in Settings, and calibrate the
+usage. Restarting resets the data. A preview-only dashboard adapter avoids
+App Group access, notifications and widget reloads. Use Apple device checks
+for those services and real cellular readings.
+
+`scripts/peach compat` checks the preview target. `scripts/peach prepare`
+generates `UsagePreview.xcodeproj` for Xcode without requiring Peach access.
+Install XcodeGen with `brew install xcodegen` on macOS. Set `PEACH_BIN` to an
+absolute CLI path if needed. The launcher disables streaming and uses temporary
+Peach storage. Run `scripts/preview/check` on macOS to validate the synthetic
+history, overage and calibration scenarios with Swift alone.
+
 ## CI/CD & releases
 
 GitHub Actions (`.github/workflows/`), adapted from `ssalonen/unarchiver`:

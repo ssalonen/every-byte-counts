@@ -1,0 +1,22 @@
+name: UsagePreview
+packages:
+  MobileDataCore:
+    path: .
+targets:
+  UsagePreview:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - Peach
+      - App/EveryByteCounts/Views
+    dependencies:
+      - package: MobileDataCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fi.mailhub.everybytecounts.preview
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        SWIFT_VERSION: "5.9"
+    scheme: {}
