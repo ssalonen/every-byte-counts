@@ -8,5 +8,5 @@ trap 'rm -rf "$work"' EXIT
 sources=()
 while IFS= read -r -d '' path; do sources+=("$path"); done < <(find Sources/MobileDataCore -name '*.swift' -print0)
 swiftc -emit-library -emit-module -module-name MobileDataCore -o "$work/libMobileDataCore.dylib" "${sources[@]}"
-swiftc -I "$work" -L "$work" -lMobileDataCore Peach/UsageFixture.swift scripts/preview/Check.swift -o "$work/check"
+swiftc -D DEBUG -I "$work" -L "$work" -lMobileDataCore App/EveryByteCounts/UsageFixture.swift scripts/preview/Check.swift -o "$work/check"
 "$work/check"

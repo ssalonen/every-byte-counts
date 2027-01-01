@@ -22,6 +22,9 @@ final class DashboardModel: ObservableObject {
     /// `StartupErrorView`); every method below no-ops safely while it's nil.
     private let service: MobileDataService?
 
+    // An injected data source must not trigger device notifications or widgets.
+    private let usesLiveService: Bool
+
     /// Whether the live data service is available. `false` means the shared
     /// storage couldn't be opened and the UI should show the startup error
     /// screen instead of the dashboard.
@@ -30,6 +33,17 @@ final class DashboardModel: ObservableObject {
     /// - Parameter service: injected by tests. Production passes nothing and the
     ///   live App Group service is used (nil if the container is unavailable).
     init(service: MobileDataService? = nil) {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        let over = args.contains("--preview-over")
+        if service == nil && (over || args.contains("--preview-usage")) {
+            self.service = UsageFixture.make(overCap: over)
+            usesLiveService = false
+            refresh()
+            return
+        }
+        #endif
+        usesLiveService = service == nil
         self.service = service ?? MobileDataService.live(appGroupIdentifier: AppConstants.appGroupIdentifier)
         if let service = self.service {
             self.plan = service.currentState().plan
@@ -40,11 +54,11 @@ final class DashboardModel: ObservableObject {
     /// nudge the widget to reload (design §1 sampling moment (a)).
     func onForeground() {
         guard let service else { return }
-        if let result = service.sample() {
+        if let result = service.sample(), usesLiveService {
             postAlerts(result.pendingAlerts)
         }
         refresh()
-        WidgetCenter.shared.reloadAllTimelines()
+        if usesLiveService { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     func refresh() {
@@ -58,7 +72,7 @@ final class DashboardModel: ObservableObject {
         guard let service else { return }
         service.updatePlan { $0 = newPlan }
         refresh()
-        WidgetCenter.shared.reloadAllTimelines()
+        if usesLiveService { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     /// Align this cycle's usage with the carrier-reported figure (e.g. after a
@@ -68,11 +82,12 @@ final class DashboardModel: ObservableObject {
         guard let service else { return false }
         let applied = service.calibrate(usedThisCycle: DataSize(gigabytes: usedThisCycleGB))
         refresh()
-        WidgetCenter.shared.reloadAllTimelines()
+        if usesLiveService { WidgetCenter.shared.reloadAllTimelines() }
         return applied
     }
 
     func requestNotificationPermission() {
+        guard usesLiveService else { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 

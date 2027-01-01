@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import MobileDataCore
 
@@ -23,3 +24,4 @@ enum UsageFixture {
         return service
     }
 }
+#endif
